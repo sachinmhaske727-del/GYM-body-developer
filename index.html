@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>GYM BODY - GN Sachin Studio</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#191919;
+ padding:22px;
+ text-align:center;
+ border-bottom:2px solid gold;
+}
+header h1{color:gold;margin:0}
+header p{color:#aaa}
+nav{
+ display:flex;
+ overflow:auto;
+ background:#202020;
+ padding:10px;
+ gap:8px;
+}
+button{
+ background:#d6ad36;
+ color:#111;
+ border:0;
+ padding:12px 16px;
+ border-radius:8px;
+ font-weight:bold;
+}
+nav button{white-space:nowrap}
+main{padding:15px;max-width:650px;margin:auto}
+.card{
+ background:#202020;
+ padding:18px;
+ margin:15px 0;
+ border-radius:13px;
+ border:1px solid #393939;
+}
+h2,h3{color:gold}
+input,select{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border-radius:7px;
+ border:1px solid #555;
+ background:#303030;
+ color:white;
+}
+.page{display:none}
+.page.active{display:block}
+.result{color:#e9c65a;font-weight:bold}
+footer{text-align:center;color:#888;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GYM BODY 💪</h1>
+<p>Build Your Body, Build Your Power!</p>
+<small>GN. Sachin Studio</small>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('workout')">Workout</button>
+<button onclick="show('bmi')">BMI</button>
+<button onclick="show('diet')">Diet</button>
+<button onclick="show('timer')">Timer</button>
+<button onclick="show('progress')">Progress</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>Welcome to GYM BODY</h2>
+<h3>Your Fitness Journey Starts Here!</h3>
+<p>Daily Workout Plan</p>
+<p>💪 Build Muscle</p>
+<p>🔥 Burn Calories</p>
+<p>🥗 Healthy Diet</p>
+<p>📈 Track Your Progress</p>
+</div>
+<div class="card">
+<h3>Today's Motivation</h3>
+<p>Never Give Up. Keep Training!</p>
+</div>
+</section>
+
+<section id="workout" class="page">
+<div class="card">
+<h2>Workout Categories</h2>
+<div id="exercises"></div>
+</div>
+</section>
+
+<section id="bmi" class="page">
+<div class="card">
+<h2>BMI Calculator</h2>
+<label>Weight (KG)</label>
+<input id="weight" type="number" placeholder="Enter weight">
+<label>Height (CM)</label>
+<input id="height" type="number" placeholder="Enter height">
+<button onclick="calculateBMI()">Calculate BMI</button>
+<p class="result" id="bmiResult"></p>
+</div>
+</section>
+
+<section id="diet" class="page">
+<div class="card">
+<h2>Indian Diet Plan 🥗</h2>
+<h3>Breakfast</h3>
+<p>Poha, Eggs, Milk, Fruits</p>
+<h3>Lunch</h3>
+<p>Chapati, Dal, Rice, Vegetables, Curd</p>
+<h3>Evening</h3>
+<p>Banana, Roasted Chana, Nuts</p>
+<h3>Dinner</h3>
+<p>Chapati, Vegetables, Dal, Salad</p>
+<p>Drink sufficient water daily.</p>
+</div>
+</section>
+
+<section id="timer" class="page">
+<div class="card">
+<h2>Workout Timer ⏱️</h2>
+<h1 id="clock" class="result">00:00</h1>
+<button onclick="startTimer()">START</button>
+<button onclick="pauseTimer()">PAUSE</button>
+<button onclick="resetTimer()">RESET</button>
+</div>
+</section>
+
+<section id="progress" class="page">
+<div class="card">
+<h2>Body Progress 📈</h2>
+<label>Today's Weight (KG)</label>
+<input id="newWeight" type="number">
+<button onclick="saveWeight()">Save Weight</button>
+<div id="history"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+GYM BODY | GN. Sachin Studio © 2026
+</footer>
+
+<script>
+function show(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+const list=[
+"Chest Workout","Biceps Workout","Triceps Workout",
+"Shoulder Workout","Back Workout","Abs & Six Pack",
+"Leg Workout","Cardio Workout","Full Body Workout"
+];
+
+document.getElementById('exercises').innerHTML=
+list.map(x=>`<p>💪 ${x}</p>`).join('');
+
+function calculateBMI(){
+ let w=Number(document.getElementById('weight').value);
+ let h=Number(document.getElementById('height').value)/100;
+ if(w<=0||h<=0){
+  alert("Enter valid weight and height");
+  return;
+ }
+ let bmi=w/(h*h);
+ let category=bmi<18.5?"Underweight":bmi<25?"Normal":bmi<30?"Overweight":"Obese";
+ document.getElementById('bmiResult').innerText=
+ "Your BMI: "+bmi.toFixed(1)+" - "+category;
+}
+
+let seconds=0,interval=null;
+function updateClock(){
+ document.getElementById('clock').innerText=
+ String(Math.floor(seconds/60)).padStart(2,'0')+":"+
+ String(seconds%60).padStart(2,'0');
+}
+function startTimer(){
+ if(interval)return;
+ interval=setInterval(()=>{seconds++;updateClock()},1000);
+}
+function pauseTimer(){
+ clearInterval(interval);interval=null;
+}
+function resetTimer(){
+ pauseTimer();seconds=0;updateClock();
+}
+
+function saveWeight(){
+ let w=Number(document.getElementById('newWeight').value);
+ if(w<=0){alert("Enter valid weight");return;}
+ let data=JSON.parse(localStorage.getItem('gymWeights')||'[]');
+ data.push({weight:w,date:new Date().toLocaleDateString()});
+ localStorage.setItem('gymWeights',JSON.stringify(data));
+ document.getElementById('newWeight').value='';
+ displayHistory();
+}
+function displayHistory(){
+ let data=JSON.parse(localStorage.getItem('gymWeights')||'[]');
+ document.getElementById('history').innerHTML=
+ "<h3>Weight History</h3>"+
+ data.slice().reverse().map(x=>`<p>${x.date} : ${x.weight} KG</p>`).join('');
+}
+displayHistory();
+</script>
+
+</body>
+</html>
